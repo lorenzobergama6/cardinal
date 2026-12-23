@@ -1,0 +1,126 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Create an unpublished GitHub release from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux / ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    container: public.ecr.aws/docker/library/debian:trixie
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [desktop, cli]
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake \
+            unixodbc-dev libsqliteodbc python3
+      - name: Install desktop and driver installer dependencies
+        if: matrix.variant == 'desktop'
+        run: apt-get install -y --no-install-recommends libglfw3-dev libgl-dev libcurl4-openssl-dev libarchive-dev
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, test with SQLite ODBC and package
+        run: |
+          CARDINAL_TEST_SQLITE_DRIVER=$(dpkg-query -L libsqliteodbc | grep '/libsqlite3odbc.so$')
+          export CARDINAL_TEST_SQLITE_DRIVER
+          test -f "$CARDINAL_TEST_SQLITE_DRIVER"
+          scripts/build-linux.sh ${{ matrix.variant }} test -DCARDINAL_INSTALLER=${{ matrix.variant == 'desktop' && 'ON' || 'OFF' }}
+      - name: Check packaged programs
+        working-directory: build/linux-${{ matrix.variant }}/packages
+        run: |
+          sha256sum --check *.sha256
+          cmake -E tar xf *.tar.gz
+          cardinal-*/bin/cardinal-cli capabilities
+          if [ "${{ matrix.variant }}" = desktop ]; then
+            cardinal-*/bin/cardinal --help
+          else
+            test ! -e cardinal-*/bin/cardinal
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cardinal-linux-${{ matrix.variant }}
+          path: build/linux-${{ matrix.variant }}/packages/*.tar.gz*
+          if-no-files-found: error
+
+  windows:
+    name: Windows / ${{ matrix.variant }}
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [desktop, cli]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, test and package with a competing ODBC header
+        run: |
+          $env:CMAKE_INCLUDE_PATH = Join-Path $env:RUNNER_TEMP 'vendor-include'
+          New-Item -ItemType Directory -Path $env:CMAKE_INCLUDE_PATH | Out-Null
+          Set-Content "$env:CMAKE_INCLUDE_PATH/sql.h" '#error Expected the Windows SDK ODBC headers'
+          ./scripts/build-windows.ps1 ${{ matrix.variant }} test
+      - name: Check packaged programs
+        working-directory: build/windows-${{ matrix.variant }}/packages
+        run: |
+          $zip = Get-Item *.zip
+          if ((Get-FileHash $zip).Hash -ne (Get-Content "$zip.sha256").Split(' ')[0]) { throw "Checksum mismatch" }
+          Expand-Archive $zip -DestinationPath .
+          $bin = Join-Path $zip.BaseName bin
+          & "$bin/cardinal-cli.exe" capabilities
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ('${{ matrix.variant }}' -eq 'desktop') {
+            $app = Start-Process "$bin/cardinal.exe" -ArgumentList '--help' -Wait -PassThru
+            exit $app.ExitCode
+          } elseif (Test-Path "$bin/cardinal.exe") { throw "Unexpected GUI" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cardinal-windows-${{ matrix.variant }}
+          path: build/windows-${{ matrix.variant }}/packages/*.zip*
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_release && github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cardinal-*
+          merge-multiple: true
+          path: dist
+      - name: Verify all four packages and create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(awk '/^project\(cardinal VERSION / {print $3}' CMakeLists.txt)
+          test -n "$version"
+          cd dist
+          for variant in desktop cli; do
+            sha256sum -c "cardinal-$version-linux-x86_64-$variant.tar.gz.sha256"
+            sha256sum -c "cardinal-$version-windows-x86_64-$variant.zip.sha256"
+          done
+          gh release create "v$version" --draft --target "$GITHUB_SHA" \
+            --title "Cardinal $version" --notes-file "../releases/v$version.md" ./*
