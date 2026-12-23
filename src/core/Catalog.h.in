@@ -1,0 +1,1 @@
+inline constexpr char catalog[] = R"catalog(@CATALOG@)catalog";

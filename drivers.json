@@ -1,0 +1,212 @@
+[
+  {
+    "name": "DuckDB",
+    "match": "duckdb",
+    "website": "https://duckdb.org/docs/stable/clients/odbc/overview",
+    "description": "DuckDB ODBC driver (great for trying the app: in-memory, no server needed)",
+    "template": "Driver={DRIVER};Database=:memory:;",
+    "library": { "linux": "libduckdb_odbc.so", "windows": "duckdb_odbc.dll", "macos": "libduckdb_odbc.dylib" },
+    "downloads": {
+      "linux-x86_64":   "https://github.com/duckdb/duckdb-odbc/releases/latest/download/duckdb_odbc-linux-amd64.zip",
+      "linux-arm64":    "https://github.com/duckdb/duckdb-odbc/releases/latest/download/duckdb_odbc-linux-arm64.zip",
+      "windows-x86_64": "https://github.com/duckdb/duckdb-odbc/releases/latest/download/duckdb_odbc-windows-amd64.zip",
+      "macos-arm64":    "https://github.com/duckdb/duckdb-odbc/releases/latest/download/duckdb_odbc-osx-universal.zip",
+      "macos-x86_64":   "https://github.com/duckdb/duckdb-odbc/releases/latest/download/duckdb_odbc-osx-universal.zip"
+    }
+  },
+  {
+    "name": "MariaDB Connector/ODBC",
+    "match": "mariadb",
+    "website": "https://mariadb.com/docs/connectors/mariadb-connector-odbc",
+    "description": "MariaDB / MySQL compatible servers",
+    "template": "Driver={DRIVER};Server=localhost;Port=3306;Database=;Uid=;Pwd=;",
+    "library": { "linux": "libmaodbc.so" },
+    "downloads": {
+      "linux-x86_64": "https://downloads.mariadb.com/Connectors/odbc/connector-odbc-3.1.20/mariadb-connector-odbc-3.1.20-ubuntu-focal-amd64.tar.gz"
+    }
+  },
+  {
+    "name": "ClickHouse",
+    "match": "clickhouse",
+    "description": "Analytics over HTTP or HTTPS with the Unicode ODBC driver.",
+    "template": "Driver={DRIVER};Server=localhost;Port=8123;Database=default;Proto=http;Uid=;Pwd=;",
+    "website": "https://github.com/ClickHouse/clickhouse-odbc/releases",
+    "library": {
+      "windows": "clickhouseodbcw.dll"
+    },
+    "downloads": {
+      "windows-x86_64": "https://github.com/ClickHouse/clickhouse-odbc/releases/download/v1.7.0/clickhouse-odbc-1.7.0-win64-manual-install.zip"
+    }
+  },
+  {
+    "name": "SQLite",
+    "match": "sqlite",
+    "description": "Local database files or an in-memory database with SQLite ODBC.",
+    "template": "Driver={DRIVER};Database=:memory:;Timeout=;",
+    "website": "https://www.ch-werner.de/sqliteodbc/",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "PostgreSQL",
+    "match": "postgres",
+    "description": "psqlODBC for PostgreSQL, including Unicode and ANSI drivers.",
+    "template": "Driver={DRIVER};Servername=localhost;Port=5432;Database=;Uid=;Pwd=;SSLmode=prefer;",
+    "website": "https://odbc.postgresql.org/",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Microsoft SQL Server",
+    "match": "sql server",
+    "description": "Microsoft ODBC Driver for SQL Server and Azure SQL. Specify a custom port as server,port.",
+    "template": "Driver={DRIVER};Server=localhost;Database=;Uid=;Pwd=;Trusted_Connection=;Encrypt=yes;TrustServerCertificate=no;",
+    "website": "https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "MySQL Connector/ODBC",
+    "match": "mysql",
+    "description": "Oracle MySQL Connector/ODBC for MySQL servers.",
+    "template": "Driver={DRIVER};Server=localhost;Port=3306;Database=;Uid=;Pwd=;SSLmode=;",
+    "website": "https://dev.mysql.com/downloads/connector/odbc/",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Oracle Database",
+    "match": "oracle",
+    "description": "Oracle Instant Client ODBC. Use a TNS service name or an Easy Connect identifier.",
+    "template": "Driver={DRIVER};Dbq=;Uid=;Pwd=;",
+    "website": "https://www.oracle.com/database/technologies/instant-client/downloads.html",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Snowflake",
+    "match": "snowflake",
+    "description": "Snowflake cloud data warehouses with optional role and schema.",
+    "template": "Driver={DRIVER};Server=;Database=;Schema=;Warehouse=;Role=;Uid=;Pwd=;Authenticator=;",
+    "website": "https://docs.snowflake.com/en/developer-guide/odbc/odbc-download",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Databricks",
+    "match": "databricks",
+    "description": "SQL warehouses and clusters. Copy the server hostname and HTTP path from connection details.",
+    "template": "Driver={DRIVER};Host=;Port=443;HTTPPath=;SSL=1;AuthMech=;Uid=;Pwd=;Catalog=;Schema=;",
+    "website": "https://www.databricks.com/spark/odbc-drivers-download",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Amazon Redshift",
+    "match": "redshift",
+    "description": "Connect to a Redshift endpoint and database.",
+    "template": "Driver={DRIVER};Server=;Port=5439;Database=;Uid=;Pwd=;SSLMode=;",
+    "website": "https://docs.aws.amazon.com/redshift/latest/mgmt/configure-odbc-connection.html",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Amazon Athena",
+    "match": "athena",
+    "description": "Query data on AWS using a region, workgroup and S3 results location.",
+    "template": "Driver={DRIVER};AwsRegion=;Catalog=AwsDataCatalog;Schema=default;Workgroup=primary;S3OutputLocation=;AuthenticationType=;",
+    "website": "https://docs.aws.amazon.com/athena/latest/ug/odbc-v2-driver.html",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Google BigQuery",
+    "match": "bigquery",
+    "description": "Simba ODBC for Google BigQuery projects.",
+    "template": "Driver={DRIVER};ProjectId=;OAuthMechanism=;",
+    "website": "https://cloud.google.com/bigquery/docs/reference/odbc-jdbc-drivers",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "IBM Db2",
+    "match": "db2",
+    "description": "IBM Data Server Driver for ODBC and CLI over TCP/IP.",
+    "template": "Driver={DRIVER};Hostname=localhost;Port=50000;Database=;Protocol=TCPIP;Uid=;Pwd=;",
+    "website": "https://www.ibm.com/support/pages/db2-odbc-cli-driver-download-and-installation-information",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "SAP HANA",
+    "match": "hdbodbc",
+    "description": "SAP HANA Client. Enter the server node as host:port.",
+    "template": "Driver={DRIVER};ServerNode=;DatabaseName=;Uid=;Pwd=;",
+    "website": "https://developers.sap.com/tutorials/hana-clients-install/",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Microsoft Access",
+    "match": "microsoft access driver",
+    "description": "Access database files (.mdb and .accdb) using the Access Runtime.",
+    "template": "Driver={DRIVER};Dbq=;Uid=;Pwd=;",
+    "website": "https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Microsoft Excel",
+    "match": "microsoft excel",
+    "description": "Excel workbooks using the Access Runtime.",
+    "template": "Driver={DRIVER};Dbq=;ReadOnly=1;",
+    "website": "https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Apache Hive",
+    "match": "hive",
+    "description": "HiveServer2 connections with the Cloudera ODBC driver.",
+    "template": "Driver={DRIVER};Host=;Port=10000;Schema=default;AuthMech=;Uid=;Pwd=;",
+    "website": "https://www.cloudera.com/downloads.html",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Apache Impala",
+    "match": "impala",
+    "description": "Cloudera ODBC for Impala clusters.",
+    "template": "Driver={DRIVER};Host=;Port=21050;Schema=default;AuthMech=;Uid=;Pwd=;",
+    "website": "https://www.cloudera.com/downloads.html",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Apache Spark",
+    "match": "spark",
+    "description": "Simba ODBC for Spark SQL endpoints.",
+    "template": "Driver={DRIVER};Host=;Port=10000;Schema=default;AuthMech=;Uid=;Pwd=;",
+    "website": "https://insightsoftware.com/drivers/spark-jdbc-odbc/",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Microsoft Access Text",
+    "match": "access text driver",
+    "description": "Read delimited or fixed-width files from a directory.",
+    "template": "Driver={DRIVER};Dbq=;Extensions=csv,txt;",
+    "website": "https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime",
+    "library": {},
+    "downloads": {}
+  },
+  {
+    "name": "Microsoft Access dBASE",
+    "match": "dbase driver",
+    "description": "Use a directory of dBASE tables with the Access Runtime.",
+    "template": "Driver={DRIVER};Dbq=;",
+    "website": "https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime",
+    "library": {},
+    "downloads": {}
+  }
+]
